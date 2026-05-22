@@ -13,7 +13,7 @@ The generated `.env` uses:
 ```bash
 OPENROUTER_API_KEY=...
 LLM_BASE_URL=https://openrouter.ai/api/v1
-LLM_MODEL=openai/gpt-5.2
+LLM_MODEL=openrouter/free
 ```
 
 ## Quickstart (Ollama)
