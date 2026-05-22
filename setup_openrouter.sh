@@ -3,7 +3,7 @@ set -euo pipefail
 
 ENV_FILE=".env"
 BASE_URL="https://openrouter.ai/api/v1"
-DEFAULT_MODEL="openai/gpt-5.2"
+DEFAULT_MODEL="openrouter/free"
 
 if ! command -v curl >/dev/null 2>&1; then
     echo "curl is required to validate the OpenRouter key." >&2
