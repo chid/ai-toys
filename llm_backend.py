@@ -11,6 +11,7 @@ Configure via environment variables or pass kwargs directly:
   LLM_MODEL     model name (openai) or /path/to/model.gguf (llamacpp)
   LLM_BASE_URL  base URL for openai backend (default: Ollama localhost)
   LLM_API_KEY   API key (default: "ollama")
+  OPENROUTER_API_KEY  fallback API key for OpenRouter setup
 """
 
 from __future__ import annotations
@@ -18,9 +19,44 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import sys
 import urllib.request
+from pathlib import Path
 from typing import Any, Callable, Generator, Iterable
+
+
+def _load_dotenv(path: Path | None = None) -> None:
+    """Load repo-local .env values without overriding the parent environment."""
+    env_path = path or Path(__file__).resolve().with_name(".env")
+    try:
+        lines = env_path.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return
+    except OSError as exc:
+        print(f"[llm_backend] Could not read {env_path}: {exc}", file=sys.stderr)
+        return
+
+    for raw_line in lines:
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].lstrip()
+
+        key, sep, value = line.partition("=")
+        key = key.strip()
+        if sep != "=" or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+            continue
+        if key in os.environ:
+            continue
+
+        value = value.strip()
+        try:
+            parsed = shlex.split(value, comments=True, posix=True)
+        except ValueError:
+            parsed = [value]
+        os.environ[key] = parsed[0] if len(parsed) == 1 else value
 
 
 def _first_available_model(base_url: str, api_key: str) -> str | None:
@@ -379,6 +415,7 @@ class Conversation:
 
 def default_backend() -> LLMBackend:
     """Build an LLMBackend from environment variables."""
+    _load_dotenv()
     btype = os.getenv("LLM_BACKEND", "openai")
     if btype == "llamacpp":
         model_path = os.getenv("LLM_MODEL")
@@ -389,5 +426,5 @@ def default_backend() -> LLMBackend:
         "openai",
         model=os.getenv("LLM_MODEL") or None,
         base_url=os.getenv("LLM_BASE_URL", "http://localhost:11434/v1"),
-        api_key=os.getenv("LLM_API_KEY", "ollama"),
+        api_key=os.getenv("LLM_API_KEY") or os.getenv("OPENROUTER_API_KEY") or "ollama",
     )
