@@ -1,3 +1,21 @@
+## Quickstart (OpenRouter)
+
+Run the setup script and paste an OpenRouter API key when prompted. The script
+validates the key, then writes a local `.env` file that is ignored by git.
+
+```bash
+./setup_openrouter.sh
+python3 debate_club.py "tea vs coffee" --rounds 1
+```
+
+The generated `.env` uses:
+
+```bash
+OPENROUTER_API_KEY=...
+LLM_BASE_URL=https://openrouter.ai/api/v1
+LLM_MODEL=openai/gpt-5.2
+```
+
 ## Quickstart (Ollama)
 
 ```bash
