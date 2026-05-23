@@ -12,5 +12,8 @@ SpeechRecognition>=3.10.0
 # pyaudio is optional (needed for live microphone input):
 #   pip install pyaudio
 
+# Web framework (for browser-based toys)
+flask>=2.0.0
+
 # Testing
 pytest>=7.0.0
