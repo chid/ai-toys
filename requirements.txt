@@ -9,4 +9,8 @@ openai>=1.0.0
 # Text-to-speech and speech-to-text
 pyttsx3>=2.90
 SpeechRecognition>=3.10.0
-pyaudio>=0.2.11
+# pyaudio is optional (needed for live microphone input):
+#   pip install pyaudio
+
+# Testing
+pytest>=7.0.0
