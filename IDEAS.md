@@ -53,6 +53,17 @@ usage pattern beyond what `ai_dungeon.py`, `code_archaeologist.py`, and
   You feed one line; it builds the scene until you say "blackout".
   *Pattern: rule-bound free-form generation.*
 
+## Voice-based interactions
+- **bedtime_story_generator.py** — Speak a theme or character via microphone;
+  LLM generates a calming bedtime story (2-3 paragraphs), then TTS narrates it
+  aloud in a slow, soothing voice. Features voice selection and adjustable
+  narration speed. *Pattern: STT input → LLM generation → TTS output.*
+- **language_learning_buddy.py** — Practice languages by speaking phrases via
+  microphone. Tool transcribes your speech, provides pronunciation/grammar
+  feedback from an LLM, and reads the corrected version aloud for you to hear
+  native pronunciation. Supports multiple languages and proficiency levels.
+  *Pattern: STT input → LLM analysis + feedback → TTS narration.*
+
 ## Tool-calling
 - **wiki_sleuth.py** — Reverse 20-questions. You pick any noun; an LLM
   detective has to guess it. The detective alternates between asking you
