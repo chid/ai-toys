@@ -5,3 +5,15 @@ openai>=1.0.0
 # Install only if you want the llamacpp backend:
 #   pip install llama-cpp-python
 #   For GPU: CMAKE_ARGS="-DGGML_CUDA=on" pip install llama-cpp-python
+
+# Text-to-speech and speech-to-text
+pyttsx3>=2.90
+SpeechRecognition>=3.10.0
+# pyaudio is optional (needed for live microphone input):
+#   pip install pyaudio
+
+# Web framework (for browser-based toys)
+flask>=2.0.0
+
+# Testing
+pytest>=7.0.0
