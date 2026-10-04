@@ -182,9 +182,20 @@ class LLMBackend:
                 f"model={getattr(self, 'model', '?')}): {exc}"
             ) from exc
 
-    def complete(self, prompt: str, **kwargs) -> str | Generator[str, None, None]:
+    def complete(
+        self,
+        prompt: str,
+        *,
+        system: str | None = None,
+        **kwargs,
+    ) -> str | Generator[str, None, None]:
         """Single-turn completion shorthand."""
-        return self.chat(messages=[{"role": "user", "content": prompt}], **kwargs)
+        messages: list[dict] = []
+        if system:
+            messages.append({"role": "system", "content": system})
+        messages.append({"role": "user", "content": prompt})
+        return self.chat(messages=messages, **kwargs)
+
 
     # ------------------------------------------------------------------ #
     #  Tool-use loop                                                        #
@@ -413,18 +424,29 @@ class Conversation:
 
 # ──────────────────────────────────────────────────── default_backend ───
 
-def default_backend() -> LLMBackend:
-    """Build an LLMBackend from environment variables."""
+def default_backend(
+    backend: str | None = None,
+    *,
+    model: str | None = None,
+    model_path: str | None = None,
+    base_url: str | None = None,
+    api_key: str | None = None,
+    **kwargs: Any,
+) -> LLMBackend:
+    """Build an LLMBackend from environment variables with optional parameter overrides."""
     _load_dotenv()
-    btype = os.getenv("LLM_BACKEND", "openai")
+    btype = backend or os.getenv("LLM_BACKEND", "openai")
     if btype == "llamacpp":
-        model_path = os.getenv("LLM_MODEL")
-        if not model_path:
-            raise EnvironmentError("Set LLM_MODEL=/path/to/model.gguf for llamacpp backend")
-        return LLMBackend("llamacpp", model_path=model_path)
-    return LLMBackend(
-        "openai",
-        model=os.getenv("LLM_MODEL") or None,
-        base_url=os.getenv("LLM_BASE_URL", "http://localhost:11434/v1"),
-        api_key=os.getenv("LLM_API_KEY") or os.getenv("OPENROUTER_API_KEY") or "ollama",
+        mpath = model_path or model or os.getenv("LLM_MODEL")
+        if not mpath:
+            raise EnvironmentError("Set LLM_MODEL=/path/to/model.gguf or pass model_path for llamacpp backend")
+        return LLMBackend("llamacpp", model_path=mpath, **kwargs)
+
+    kw: dict[str, Any] = dict(
+        model=model or os.getenv("LLM_MODEL") or None,
+        base_url=base_url or os.getenv("LLM_BASE_URL", "http://localhost:11434/v1"),
+        api_key=api_key or os.getenv("LLM_API_KEY") or os.getenv("OPENROUTER_API_KEY") or "ollama",
     )
+    kw.update(kwargs)
+    return LLMBackend("openai", **kw)
+
