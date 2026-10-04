@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Toys — Single-file LLM applications</title>
+  <meta name="description" content="A collection of single-file LLM applications: multi-agent setups, stateful interactions, adversarial scenarios, tool-calling, and voice/web interfaces.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --card-border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-glow: rgba(88, 166, 255, 0.15);
+      --success: #3fb950;
+      --warning: #d29922;
+      --purple: #bc8cff;
+      --pink: #f778ba;
+      --orange: #ffa657;
+      --code-bg: #090d13;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    h1 {
+      font-size: 2.75rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #58a6ff 0%, #bc8cff 50%, #f778ba 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      max-width: 750px;
+      margin: 0 auto 24px auto;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .stat-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px 20px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .links-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d1117;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 48px 0 16px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    h2 .anchor {
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-left: 8px;
+      font-size: 1rem;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    h2:hover .anchor {
+      opacity: 1;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      max-width: 800px;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    pre .comment {
+      color: var(--text-muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .file-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .pattern-badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .badge-games { background: rgba(210, 153, 34, 0.15); color: var(--warning); }
+    .badge-voice { background: rgba(247, 120, 186, 0.15); color: var(--pink); }
+    .badge-redteam { background: rgba(248, 81, 73, 0.15); color: #f85149; }
+    .badge-tools { background: rgba(63, 185, 80, 0.15); color: var(--success); }
+    .badge-state { background: rgba(188, 140, 255, 0.15); color: var(--purple); }
+    .badge-core { background: rgba(88, 166, 255, 0.15); color: var(--accent); }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      flex: 1;
+    }
+
+    .run-cmd {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .run-cmd code {
+      flex: 1;
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      font-family: 'Inter', sans-serif;
+      transition: color 0.2s, border-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--card-bg);
+      font-weight: 600;
+    }
+
+    td code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--card-border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 640px) {
+      h1 { font-size: 2rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AI Toys</h1>
+      <p class="subtitle">A collection of single-file LLM applications demonstrating usage patterns: multi-agent setups, stateful interactions, adversarial scenarios, tool-calling, and voice/web interfaces.</p>
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Toys</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">1 file</div>
+          <div class="stat-label">Per toy</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Backends</div>
+        </div>
+      </div>
+      <div class="links-bar">
+        <a class="btn primary" href="https://github.com/chid/ai-toys">GitHub repo</a>
+        <a class="btn" href="ideas.html">Blueprint ideas →</a>
+      </div>
+    </header>
+
+    <main>
+      <h2 id="quickstart">Quickstart</h2>
+      <p class="section-desc">Every toy is a single Python file built on <code>llm_backend.py</code>. Point it at Ollama locally by default, or run the setup script to use OpenRouter's free model.</p>
+      <pre><span class="comment"># install dependencies (or: pip install .)</span>
+uv sync
+
+<span class="comment"># configure OpenRouter (writes a local .env), or just use local Ollama</span>
+./setup_openrouter.sh
+
+<span class="comment"># run any toy</span>
+python debate_club.py "tea vs coffee" --rounds 3
+python ai_dungeon.py
+python prompt_injection_dojo.py</pre>
+
+      <h2 id="toys">The toys</h2>
+      <p class="section-desc">Each script is self-contained — read one file and you understand the whole application.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="file-name">ai_dungeon.py</span>
+            <span class="pattern-badge badge-games">game</span>
+          </div>
+          <p class="card-desc">Choose-your-own-adventure with LLM-generated scenes and rolling context.</p>
+          <div class="run-cmd"><code>python ai_dungeon.py</code><button class="copy-btn">copy</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="file-name">debate_club.py</span>
+            <span class="pattern-badge badge-games">multi-agent</span>
+          </div>
+          <p class="card-desc">Two contrasting LLM personas debate any topic across multiple rounds with persistent positions.</p>
+          <div class="run-cmd"><code>python debate_club.py "tea vs coffee" --rounds 3</code><button class="copy-btn">copy</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="file-name">prompt_injection_dojo.py</span>
+            <span class="pattern-badge badge-redteam">red-team</span>
+          </div>
+          <p class="card-desc">Progressive red-team sandbox: try to extract a secret from an LLM guard across escalating defenses.</p>
+          <div class="run-cmd"><code>python prompt_injection_dojo.py</code><button class="copy-btn">copy</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="file-name">pen_pal.py</span>
+            <span class="pattern-badge badge-state">stateful</span>
+          </div>
+          <p class="card-desc">Stateful correspondence: a persona writes letters that remember previous exchanges via file memory.</p>
+          <div class="run-cmd"><code>python pen_pal.py</code><button class="copy-btn">copy</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="file-name">code_archaeologist.py</span>
+            <span class="pattern-badge badge-tools">analysis</span>
+          </div>
+          <p class="card-desc">Analyse source code and extract insights, in the style of an ancient excavation.</p>
+          <div class="run-cmd"><code>python code_archaeologist.py llm_backend.py</code><button class="copy-btn">copy</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="file-name">bedtime_story_generator.py</span>
+            <span class="pattern-badge badge-voice">voice</span>
+          </div>
+          <p class="card-desc">Speak a theme; get a calming story generated and narrated aloud (STT → LLM → TTS).</p>
+          <div class="run-cmd"><code>python bedtime_story_generator.py</code><button class="copy-btn">copy</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="file-name">bedtime_story_web.py</span>
+            <span class="pattern-badge badge-voice">web</span>
+          </div>
+          <p class="card-desc">Flask web app version of the story generator, using the browser Web Speech API.</p>
+          <div class="run-cmd"><code>python bedtime_story_web.py</code><button class="copy-btn">copy</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="file-name">language_learning_buddy.py</span>
+            <span class="pattern-badge badge-voice">voice</span>
+          </div>
+          <p class="card-desc">Practice languages with speech recognition and spoken pronunciation feedback.</p>
+          <div class="run-cmd"><code>python language_learning_buddy.py</code><button class="copy-btn">copy</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="file-name">llm_backend.py</span>
+            <span class="pattern-badge badge-core">core</span>
+          </div>
+          <p class="card-desc">Shared backend every toy builds on: model selection, API calls (streaming &amp; non-streaming), tool-calling loops, conversation memory.</p>
+          <div class="run-cmd"><code>from llm_backend import default_backend</code><button class="copy-btn">copy</button></div>
+        </div>
+      </div>
+
+      <h2 id="backends">Backends</h2>
+      <p class="section-desc">One abstraction, three ways to run models. Configure with environment variables or command-line flags.</p>
+      <table>
+        <thead>
+          <tr><th>Backend</th><th>How</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ollama <em>(default)</em></td><td><code>ollama serve</code> on localhost — no key needed</td></tr>
+          <tr><td>OpenRouter / OpenAI-compatible</td><td><code>./setup_openrouter.sh</code>, or set <code>LLM_BASE_URL</code> + <code>OPENROUTER_API_KEY</code></td></tr>
+          <tr><td>llama.cpp</td><td><code>--backend llamacpp --model-path ~/models/your.gguf</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="ideas">What's next</h2>
+      <p class="section-desc">The <a href="ideas.html" style="color: var(--accent);">blueprint ideas page</a> lists 18 testable single-file toy designs — self-healing JSON repair, Socratic tutors, multi-agent standups, hallucination referees and more. <a href="https://github.com/chid/ai-toys/blob/main/IDEAS.md" style="color: var(--accent);">IDEAS.md</a> tracks the broader pattern backlog.</p>
+    </main>
+
+    <footer>
+      <p><a href="https://github.com/chid/ai-toys">chid/ai-toys</a> · single-file LLM experiments · unlicensed, do what you like</p>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var cmd = btn.parentElement.querySelector('code').textContent;
+        navigator.clipboard.writeText(cmd);
+        btn.textContent = 'copied';
+        setTimeout(function () { btn.textContent = 'copy'; }, 1500);
+      });
+    });
+  </script>
+</body>
+</html>

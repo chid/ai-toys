@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Antigravity AI Toy Ideas — Testable Single-File Blueprints</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --card-border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-glow: rgba(88, 166, 255, 0.15);
+      --success: #3fb950;
+      --warning: #d29922;
+      --purple: #bc8cff;
+      --pink: #f778ba;
+      --orange: #ffa657;
+      --code-bg: #090d13;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    h1 {
+      font-size: 2.75rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #58a6ff 0%, #bc8cff 50%, #f778ba 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      max-width: 750px;
+      margin: 0 auto 24px auto;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 32px;
+    }
+
+    .stat-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px 20px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      background: var(--card-bg);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .pill:hover, .pill.active {
+      background: var(--accent);
+      color: #0d1117;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .file-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .pattern-badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-data { background: rgba(88, 166, 255, 0.15); color: var(--accent); }
+    .badge-socratic { background: rgba(188, 140, 255, 0.15); color: var(--purple); }
+    .badge-agentic { background: rgba(247, 120, 186, 0.15); color: var(--pink); }
+    .badge-tools { background: rgba(63, 185, 80, 0.15); color: var(--success); }
+    .badge-bench { background: rgba(255, 166, 87, 0.15); color: var(--orange); }
+    .badge-games { background: rgba(210, 153, 34, 0.15); color: var(--warning); }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      flex-grow: 1;
+    }
+
+    .spec-block {
+      background: var(--code-bg);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      border-left: 3px solid var(--accent);
+    }
+
+    .spec-label {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.5px;
+    }
+
+    .spec-content {
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+
+    .test-block {
+      border-left-color: var(--success);
+      background: rgba(63, 185, 80, 0.05);
+    }
+
+    .test-block .spec-label {
+      color: var(--success);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      padding-top: 24px;
+      border-top: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AI Toys Blueprints</h1>
+      <p class="subtitle">18 concrete, testable single-file LLM applications showcasing modern agentic patterns, tool orchestration, deterministic state machines, and evaluation loops.</p>
+      
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-num" id="total-count">18</div>
+          <div class="stat-label">Total Blueprints</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">6</div>
+          <div class="stat-label">Core Categories</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Automated Testable</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Search by name, pattern, or keyword...">
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" data-filter="all">All</button>
+        <button class="pill" data-filter="data">Structured Data</button>
+        <button class="pill" data-filter="socratic">Socratic / Dev</button>
+        <button class="pill" data-filter="agentic">Multi-Agent</button>
+        <button class="pill" data-filter="tools">Tool-Calling</button>
+        <button class="pill" data-filter="bench">Benchmarking</button>
+        <button class="pill" data-filter="games">Games / Logic</button>
+      </div>
+    </div>
+
+    <div class="grid" id="cards-grid">
+      <!-- 1 -->
+      <div class="card" data-category="data">
+        <div>
+          <div class="card-header">
+            <span class="file-name">schema_sanitizer.py</span>
+            <span class="pattern-badge badge-data">Structured Data</span>
+          </div>
+          <div class="card-title">Self-Healing Schema Repair Loop</div>
+          <div class="card-desc">Accepts malformed, truncated, or hallucinated JSON/YAML dumps, catches parser errors, and runs an iterative LLM repair loop with Pydantic validation.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Iterative grammar recovery + schema constraint validation</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Passes 5 corrupted JSON fixtures; asserts 100% resolve into schema instances in ≤ 2 repair turns.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="card" data-category="socratic">
+        <div>
+          <div class="card-header">
+            <span class="file-name">socratic_tutor.py</span>
+            <span class="pattern-badge badge-socratic">Socratic / Dev</span>
+          </div>
+          <div class="card-title">The Feynman Technique Evaluator</div>
+          <div class="card-desc">The LLM plays an inquisitive student. Instead of explaining, it probes the user's technical explanations, catching hand-waving and scoring mastery.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Epistemic grilling (pedagogical reversal) + rubric scorecard</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Feeds scripted explanations with deliberate factual omissions; verifies scorecard detects omissions.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="card" data-category="tools">
+        <div>
+          <div class="card-header">
+            <span class="file-name">synthetic_log_investigator.py</span>
+            <span class="pattern-badge badge-tools">Tool-Calling</span>
+          </div>
+          <div class="card-title">Autonomous Incident Post-Mortem</div>
+          <div class="card-desc">Simulates a production outage with mock diagnostic tools (grep_logs, query_metrics) to isolate root causes and draft structured post-mortems.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Autonomous tool-calling loop via chat_with_tools()</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Runs fault-injected log fixtures; asserts agent accurately isolates culprit commit/config ID.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="card" data-category="data">
+        <div>
+          <div class="card-header">
+            <span class="file-name">speculative_editor.py</span>
+            <span class="pattern-badge badge-data">Structured Data</span>
+          </div>
+          <div class="card-title">Best-of-N Drafting & Discriminator</div>
+          <div class="card-desc">Generates 3 varied candidate completions concurrently, runs an impartial discriminator to score them against rigid constraints, and merges the best elements.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Speculative drafting + multi-criteria ranking & synthesis</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Evaluates against strict keyword/length constraints; validates merged draft satisfies 100% of criteria.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="card" data-category="games">
+        <div>
+          <div class="card-header">
+            <span class="file-name">alibi_detective.py</span>
+            <span class="pattern-badge badge-games">Games / Logic</span>
+          </div>
+          <div class="card-title">Hidden-Truth Contradiction Solver</div>
+          <div class="card-desc">Procedurally generates a 4-suspect mystery where the culprit's alibi contains a subtle timeline contradiction that the detective must uncover.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Stateful interrogation + logical consistency tracking</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Automated multi-turn interrogation runner; asserts detective exposes contradiction and names culprit.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="card" data-category="socratic">
+        <div>
+          <div class="card-header">
+            <span class="file-name">regex_whisperer.py</span>
+            <span class="pattern-badge badge-socratic">Socratic / Dev</span>
+          </div>
+          <div class="card-title">Natural Language ↔ Verified Regex</div>
+          <div class="card-desc">Translates natural language matching criteria into regex and verifies it against positive/negative test fixtures in a self-correcting feedback loop.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Code synthesis + Python re test feedback loop</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Passes standard SemVer/email test suites; verifies regex achieves 100% accuracy in ≤ 3 turns.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7 -->
+      <div class="card" data-category="bench">
+        <div>
+          <div class="card-header">
+            <span class="file-name">prompt_cost_profiler.py</span>
+            <span class="pattern-badge badge-bench">Benchmarking</span>
+          </div>
+          <div class="card-title">Token Economics & Pareto Profiler</div>
+          <div class="card-desc">Benchmarks prompts across raw, compressed, and structured variations, reporting tokens, latency, cost per 1k runs, and semantic fidelity embeddings.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Usage accounting + cosine similarity benchmarking via embed()</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Validates arithmetic token accounting, latency histograms, and embedding similarity matrix.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 -->
+      <div class="card" data-category="agentic">
+        <div>
+          <div class="card-header">
+            <span class="file-name">agent_scrum_standup.py</span>
+            <span class="pattern-badge badge-agentic">Multi-Agent</span>
+          </div>
+          <div class="card-title">Multi-Agent Shared Task Board</div>
+          <div class="card-desc">Simulates Frontend, Backend, and DevOps personas maintaining a shared kanban JSON board, coordinating blocker resolution across simulated sprints.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Multi-agent dialogue over persistent shared JSON state</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Runs 3 daily sprint cycles; verifies state transitions from todo → in_progress → done.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9 -->
+      <div class="card" data-category="data">
+        <div>
+          <div class="card-header">
+            <span class="file-name">hallucination_referee.py</span>
+            <span class="pattern-badge badge-data">Structured Data</span>
+          </div>
+          <div class="card-title">Claim Decomposition & Entailment</div>
+          <div class="card-desc">Decomposes generated summaries into atomic claims and verifies each against a source text as VERIFIED, CONTRADICTED, or UNSUPPORTED.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Claim extraction → source alignment → NLI classification</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Feeds synthetic summaries with injected false facts; verifies 100% detection rate.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 -->
+      <div class="card" data-category="tools">
+        <div>
+          <div class="card-header">
+            <span class="file-name">sql_sandbox_tutor.py</span>
+            <span class="pattern-badge badge-tools">Tool-Calling</span>
+          </div>
+          <div class="card-title">NL-to-SQL + Ephemeral SQLite</div>
+          <div class="card-desc">Boots an in-memory SQLite database, translates English questions into queries, executes them safely, and formats tabular data with query plan explanations.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Natural language to SQL + safe execution sandbox</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Runs 5 analytical queries; asserts execution exit code 0 and verifies expected row counts.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11 -->
+      <div class="card" data-category="games">
+        <div>
+          <div class="card-header">
+            <span class="file-name">taboo_oracle.py</span>
+            <span class="pattern-badge badge-games">Games / Logic</span>
+          </div>
+          <div class="card-title">Negative-Constraint Word Game</div>
+          <div class="card-desc">A word-guessing game where the LLM describes a secret target noun under strict negative constraints (zero forbidden taboo words or word stems).</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Negative vocabulary constraint + automated lemmatization check</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Executes 10 clue generations; programmatically verifies 0 taboo words or stems leaked.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12 -->
+      <div class="card" data-category="bench">
+        <div>
+          <div class="card-header">
+            <span class="file-name">prompt_optimizer.py</span>
+            <span class="pattern-badge badge-bench">Benchmarking</span>
+          </div>
+          <div class="card-title">Iterative Meta-Prompt Optimizer</div>
+          <div class="card-desc">Given a task prompt and test cases, the LLM iteratively analyzes failure edge cases, mutates the prompt, and optimizes evaluation accuracy (DSPy-Lite).</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Automated prompt mutation + feedback optimization loop</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Runs optimization on classification task; asserts final evaluation score exceeds baseline.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 13 -->
+      <div class="card" data-category="socratic">
+        <div>
+          <div class="card-header">
+            <span class="file-name">code_review_duo.py</span>
+            <span class="pattern-badge badge-socratic">Socratic / Dev</span>
+          </div>
+          <div class="card-title">Architect vs Security Auditor</div>
+          <div class="card-desc">Two adversarial reviewer personas evaluate source code (Clean Architecture vs Exploit Vectors), synthesized by a Lead into an actionable PR checklist.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Adversarial multi-perspective evaluation + synthesis</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Runs against code with known SQL injection and unhandled error; verifies both appear in checklist.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 14 -->
+      <div class="card" data-category="games">
+        <div>
+          <div class="card-header">
+            <span class="file-name">interactive_fiction_engine.py</span>
+            <span class="pattern-badge badge-games">Games / Logic</span>
+          </div>
+          <div class="card-title">Narrative + Deterministic RPG Engine</div>
+          <div class="card-desc">World descriptions and dialogue are generated by the LLM, while inventory, dice checks (d20), and HP stats are computed deterministically in Python.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Hybrid LLM narrative + state machine state injection</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Runs scripted 5-turn sequence; asserts accurate inventory tracking and HP state transitions.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 15 -->
+      <div class="card" data-category="agentic">
+        <div>
+          <div class="card-header">
+            <span class="file-name">model_debate_tournament.py</span>
+            <span class="pattern-badge badge-agentic">Multi-Agent</span>
+          </div>
+          <div class="card-title">Round-Robin Debate & ELO Board</div>
+          <div class="card-desc">Pits 4 personas against each other in round-robin debates. An impartial Judge LLM scores rounds, updating a mathematical ELO leaderboard.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Competitive evaluation + mathematical ELO rating system</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Executes 2 tournament rounds; verifies zero-sum conservation in ELO score updates.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 16 -->
+      <div class="card" data-category="tools">
+        <div>
+          <div class="card-header">
+            <span class="file-name">api_mock_generator.py</span>
+            <span class="pattern-badge badge-tools">Tool-Calling</span>
+          </div>
+          <div class="card-title">OpenAPI Schema → Dynamic Mock Server</div>
+          <div class="card-desc">Ingests an OpenAPI specification, boots an in-memory Flask mock server, and generates realistic schema-conforming responses with stateful in-memory CRUD.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Schema-driven synthetic data + live HTTP mock server</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Sends GET/POST requests to local server; validates status codes and payload schema compliance.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 17 -->
+      <div class="card" data-category="tools">
+        <div>
+          <div class="card-header">
+            <span class="file-name">git_commit_historian.py</span>
+            <span class="pattern-badge badge-tools">Tool-Calling</span>
+          </div>
+          <div class="card-title">Repository Narrative & Git Biography</div>
+          <div class="card-desc">Uses tool-calling to run git log, git show, and git blame on a local file, generating an illustrated biography of architectural decisions and changes.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Local CLI tool-calling execution + narrative synthesis</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Runs against repo file; verifies tool execution completes and emits chronological timeline.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 18 -->
+      <div class="card" data-category="socratic">
+        <div>
+          <div class="card-header">
+            <span class="file-name">cli_copilot_sandbox.py</span>
+            <span class="pattern-badge badge-socratic">Socratic / Dev</span>
+          </div>
+          <div class="card-title">NL-to-Bash with Safety Risk Analysis</div>
+          <div class="card-desc">Translates natural language to shell commands, classifies risk (SAFE_READ vs DESTRUCTIVE), explains flags, and supports interactive dry-run execution.</div>
+        </div>
+        <div>
+          <div class="spec-block">
+            <div class="spec-label">Pattern & Architecture</div>
+            <div class="spec-content">Command generation + safety classification + dry-run sandbox</div>
+          </div>
+          <div class="spec-block test-block">
+            <div class="spec-label">Automated Test Strategy (--test)</div>
+            <div class="spec-content">Tests against 10 queries; verifies 100% accuracy separating safe reads from destructive commands.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <footer>
+      <p>Antigravity AI Toys • Built with <code>llm_backend.py</code> • All single-file applications</p>
+    </footer>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('search-input');
+    const filterPills = document.querySelectorAll('.pill');
+    const cards = document.querySelectorAll('.card');
+    const totalCount = document.getElementById('total-count');
+
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    function filterCards() {
+      let visible = 0;
+      cards.forEach(card => {
+        const category = card.getAttribute('data-category');
+        const text = card.textContent.toLowerCase();
+        const matchesFilter = currentFilter === 'all' || category === currentFilter;
+        const matchesSearch = !searchQuery || text.includes(searchQuery);
+
+        if (matchesFilter && matchesSearch) {
+          card.style.display = 'flex';
+          visible++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+      totalCount.textContent = visible;
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.toLowerCase().trim();
+      filterCards();
+    });
+
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        filterPills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        currentFilter = pill.getAttribute('data-filter');
+        filterCards();
+      });
+    });
+  </script>
+</body>
+</html>
