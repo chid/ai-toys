@@ -1,6 +1,10 @@
 __pycache__/
 *.pyc
 .env
+.venv/
 pen_pal_journal.json
 pen_pal_journal.summary.txt
 *.bak.*
+
+# local convenience script (contains LAN-specific config)
+start.sh
