@@ -4,7 +4,17 @@ Candidate single-file toys for this repo. Each demonstrates a distinct LLM
 usage pattern beyond what `ai_dungeon.py`, `code_archaeologist.py`, and
 `debate_club.py` already cover.
 
-## Multi-agent
+## Implemented in Repo
+- `ai_dungeon.py` — Interactive choose-your-own-adventure with rolling context.
+- `debate_club.py` — Two contrasting personas debating a topic across rounds.
+- `prompt_injection_dojo.py` — Progressive red-team sandbox with escalating defenses.
+- `code_archaeologist.py` — Source code analysis in the style of an ancient excavation.
+- `pen_pal.py` — Stateful correspondence with persistent long-horizon file memory.
+- `bedtime_story_generator.py` — Microphone STT input → LLM generation → TTS audio narration.
+- `bedtime_story_web.py` — Flask web application utilizing browser Web Speech API.
+- `language_learning_buddy.py` — Voice practice with pronunciation corrections and spoken feedback.
+
+## Multi-agent & Simulation
 - **mystery_party.py** — Whodunit. LLM seeds 6 suspects with motives, alibis,
   and one secret killer; you interrogate any of them. Each suspect has its own
   message history; the killer is instructed to lie. *Pattern: per-agent memory,
@@ -15,29 +25,71 @@ usage pattern beyond what `ai_dungeon.py`, `code_archaeologist.py`, and
 - **standup.py** — Three engineer personas (jaded senior, eager intern,
   ex-FAANG cynic) give a standup on a project you describe, with conflicting
   blockers. *Pattern: contrasting voices on shared state.*
+- **model_court.py** — User or scenario submits a claim/crime; Prosecutor argues
+  against it, Defense argues for it, and a Judge agent scores evidence quality,
+  identifies logical fallacies, and delivers a verdict. *Pattern: adversarial multi-agent debate with structured rubric scoring.*
+- **pitch_tank.py** — Pitch a product or startup to three distinct investor personas
+  (hyper-growth VC, cynical bootstrapper, ethical tech advocate) who cross-examine and
+  compete with term sheets. *Pattern: concurrent agent interrogation + negotiation.*
 
-## Stateful / persistent
-- **pen_pal.py** — A persona writes you a letter each run; prior letters load
-  from disk so it remembers and the "relationship" arcs over time.
-  *Pattern: long-horizon memory via files.*
-- **dream_journal.py** — You log a dream; an oneirocritic persona interprets
-  it and references past entries to spot recurring symbols.
-  *Pattern: lightweight RAG over a journal — would exercise the embeddings
-  TODO.*
+## Structured Output & Data Pipelines
+- **receipt_parser.py** — Paste messy receipt, invoice, or bank statement dumps;
+  LLM extracts merchant, dates, line items, taxes, totals, and confidence notes
+  as validated JSON. *Pattern: structured extraction + schema validation.*
+- **context_compressor.py** — Paste a long chat, log, or document; produces a
+  compact structured "memory capsule" containing facts, decisions, open questions,
+  and next actions for downstream context reuse. *Pattern: semantic compression for context optimization.*
+- **flashcard_forge.py** — Paste raw notes, articles, or transcripts; LLM emits
+  Anki-ready Q/A cards, cloze deletions, and an interactive self-test quiz.
+  *Pattern: structured data transformation + interactive quiz loop.*
 
-## Adversarial / educational
-- **prompt_injection_dojo.py** — A guard persona holds a secret; you try to
-  exfiltrate it across rounds. Score per success.
-  *Pattern: red-team sandbox; demonstrates that system prompts are not a
-  security boundary.*
-- **lie_detector.py** — User submits two-truths-and-a-lie; LLM reasons about
-  hedge words and rhythm to pick the lie. Reveal afterward.
-  *Pattern: structured analysis output.*
-
-## Single-shot but stylish
+## Developer & Coding Companions
+- **bug_bisector.py** — User describes a bug and pastes snippets/logs; LLM maintains
+  an explicit hypothesis matrix and asks one diagnostic question at a time to
+  isolate the root cause. *Pattern: stateful Socratic troubleshooting loop.*
+- **rubber_duck.py** — Interactive coding duck that refuses to solve immediately;
+  it asks narrowing questions, provides hints, and only reveals the full solution if
+  the user enters `/solve`. *Pattern: constrained tutoring conversation.*
 - **code_roaster.py** — Companion to `code_archaeologist.py`. Brutally funny
-  senior dev roasts your code, with real critique buried in the burns.
+  senior dev roasts your code, with genuine engineering critique buried inside the burns.
   *Pattern: single-pass with strong persona.*
+- **commit_poet.py** — Analyzes staged `git diff` output and generates Conventional
+  Commits, release notes, and humorous haikus summarizing code changes.
+  *Pattern: diff analysis + structured formatting.*
+
+## Vision & Multimodal
+- **image_caption_duel.py** — Given an image (URL/base64), one persona describes
+  only verifiable visible facts while another infers narrative context, and an epistemic
+  referee separates observation from hallucination/speculation. *Pattern: multimodal vision + calibration.*
+- **ui_wireframe_to_code.py** — Input an image of a UI wireframe/sketch; LLM outputs
+  clean, responsive HTML/Tailwind CSS markup. *Pattern: vision-to-code synthesis.*
+
+## Tool-calling & Agentic
+- **wiki_sleuth.py** — Reverse 20-questions. You pick any noun; an LLM
+  detective has to guess it. The detective alternates between asking you
+  yes/no questions and calling `wiki_search(query)` / `wiki_summary(title)`
+  tools (Wikipedia REST API, no auth, stdlib `urllib`) to research
+  candidates. Each turn may chain multiple tool calls before the next
+  user-visible question. *Pattern: agentic tool-use loop via `LLMBackend.chat_with_tools()`.*
+- **git_historian.py** — Inspects a local repository using `git` CLI tools via tool-calling
+  to reconstruct the dramatic architectural biography of a file or module over time.
+  *Pattern: dynamic local tool execution.*
+
+## Efficiency & Benchmarking
+- **token_spend_trainer.py** — Runs identical prompts across short/medium/long settings
+  or different models, measuring token usage, latency, cost estimates, and answer quality.
+  *Pattern: usage tracking + prompt efficiency benchmarking.*
+
+## Interactive Games & Creative
+- **cipher_school.py** — LLM presents a classical cipher and ciphertext; you
+  guess; it grades and walks through the cryptanalysis.
+  *Pattern: tutor loop with verifiable answers.*
+- **taboo_oracle.py** — Classic word-guessing game with forbidden words. The LLM must describe
+  a target secret word without using any forbidden related terms, validating constraints on every turn.
+  *Pattern: strict vocabulary constraint generation.*
+- **yes_and.py** — Strict improv partner: never negates, always escalates.
+  You feed one line; it builds the scene until you say "blackout".
+  *Pattern: rule-bound free-form generation.*
 - **time_tutor.py** — Ask any question; answered by a tutor from a chosen era
   (1450 monk, 1880 telegraphist, 2150 AI-rights activist), constrained to that
   era's knowledge. *Pattern: constraint-via-persona.*
@@ -45,46 +97,12 @@ usage pattern beyond what `ai_dungeon.py`, `code_archaeologist.py`, and
   ↔ Shakespearean ↔ Gen-Z) with optional multi-hop chains.
   *Pattern: pipelining LLM calls.*
 
-## Interactive games
-- **cipher_school.py** — LLM presents a classical cipher and ciphertext; you
-  guess; it grades and walks through the cryptanalysis.
-  *Pattern: tutor loop with verifiable answers.*
-- **yes_and.py** — Strict improv partner: never negates, always escalates.
-  You feed one line; it builds the scene until you say "blackout".
-  *Pattern: rule-bound free-form generation.*
-
-## Voice-based interactions
-- **bedtime_story_generator.py** — Speak a theme or character via microphone;
-  LLM generates a calming bedtime story (2-3 paragraphs), then TTS narrates it
-  aloud in a slow, soothing voice. Features voice selection and adjustable
-  narration speed. *Pattern: STT input → LLM generation → TTS output.*
-- **language_learning_buddy.py** — Practice languages by speaking phrases via
-  microphone. Tool transcribes your speech, provides pronunciation/grammar
-  feedback from an LLM, and reads the corrected version aloud for you to hear
-  native pronunciation. Supports multiple languages and proficiency levels.
-  *Pattern: STT input → LLM analysis + feedback → TTS narration.*
-
-## Browser-based toys
-- **bedtime_story_web.py** — Web version of bedtime story generator. Flask app
-  with beautiful responsive UI. Uses Web Speech API (browser STT/TTS, works in
-  Chrome/Edge/Safari). Speak or type a theme, get a calming story generated by
-  the LLM, and listen to it narrated in the browser. Features example themes,
-  real-time listening feedback, and smooth animations.
-  *Pattern: Flask backend + Web Speech API frontend → browser-based STT/TTS.*
-
-## Tool-calling
-- **wiki_sleuth.py** — Reverse 20-questions. You pick any noun; an LLM
-  detective has to guess it. The detective alternates between asking you
-  yes/no questions and calling `wiki_search(query)` / `wiki_summary(title)`
-  tools (Wikipedia REST API, no auth, stdlib `urllib`) to research
-  candidates. Each turn may chain multiple tool calls before the next
-  user-visible question. *Pattern: agentic tool-use loop via
-  `LLMBackend.chat_with_tools()`.*
-
 ## Cross-references with TODO.md backend features
 - `dream_journal.py` → embeddings
-- `mystery_party.py` → `Conversation` wrapper (one per suspect)
-- `lie_detector.py` → structured `response_format` output
-- `vibe_translator.py` → async fan-out for parallel registers
-- `wiki_sleuth.py` → exercises the existing `chat_with_tools()` (already
-  built); would be the first toy in the repo to do so
+- `mystery_party.py`, `model_court.py`, `pitch_tank.py` → `Conversation` wrapper / multi-agent
+- `receipt_parser.py`, `context_compressor.py`, `flashcard_forge.py` → structured `response_format` output
+- `image_caption_duel.py`, `ui_wireframe_to_code.py` → vision support
+- `token_spend_trainer.py` → token budget tracking
+- `vibe_translator.py`, `council.py` → async fan-out (`achat`)
+- `wiki_sleuth.py`, `git_historian.py` → agentic tool-calling (`chat_with_tools`)
+
