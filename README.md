@@ -2,12 +2,14 @@
 
 A collection of single-file LLM applications demonstrating various usage patterns: multi-agent setups, stateful interactions, adversarial scenarios, tool-calling, and voice/web interfaces.
 
+**Site:** https://chid.github.io/ai-toys/
+
 ## Quick Start
 
 ### Setup
 
 ```bash
-pip install -r requirements.txt
+uv sync            # or: pip install .
 ./setup_openrouter.sh  # or configure manually
 ```
 
@@ -108,7 +110,7 @@ pip install pyaudio
 CMAKE_ARGS="-DGGML_CUDA=on" pip install llama-cpp-python  # with GPU support
 
 # For running tests
-pip install pytest
+uv sync --extra dev  # or: pip install pytest
 ```
 
 ## Project Structure
@@ -117,8 +119,10 @@ pip install pytest
 - **debate_club.py**, **ai_dungeon.py**, etc. — Individual toy applications
 - **bedtime_story_web.py** — Flask web app with responsive UI
 - **IDEAS.md** — Future toy ideas and patterns to explore
+- **agy-ideas.md** — Testable single-file toy blueprints ([rendered site](https://chid.github.io/ai-toys/ideas.html))
 - **TODO.md** — Planned features and improvements
-- **requirements.txt** — Production dependencies
+- **pyproject.toml** / **uv.lock** — Dependencies (managed with uv)
+- **docs/** — GitHub Pages site source
 
 ## Architecture
 
